@@ -1,0 +1,17 @@
+name: it-desk
+
+services:
+  web:
+    build:
+      context: ..
+      args:
+        NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL}
+        BACKEND_API_BASE_URL: ${BACKEND_API_BASE_URL}
+    restart: unless-stopped
+    ports:
+      - "80:3000"
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL}
+      BACKEND_API_BASE_URL: ${BACKEND_API_BASE_URL}
+    env_file:
+      - .env

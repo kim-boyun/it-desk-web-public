@@ -1,0 +1,635 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* Rooted to :root.dark (not a bare .dark ancestor match): third-party libraries
+   (e.g. BlockNote's own OS-color-scheme detection) can attach their own
+   unrelated element literally classed "dark" deep inside the DOM based on the
+   OS preference, independent of this app's own light/dark toggle. A bare
+   `.dark *` match would incorrectly pick that up and apply our dark-mode
+   styling inside such widgets even while the app itself is in light mode. */
+@custom-variant dark (&:is(:root.dark *));
+
+/* 로컬 폰트 (Google Fonts/외부 CDN 미사용 - 차단된 네트워크 대응) */
+@font-face {
+  font-family: "Pretendard";
+  src: url("/fonts/PretendardVariable.woff2") format("woff2");
+  font-weight: 45 920;
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-primary-50: var(--color-primary-50);
+  --color-primary-100: var(--color-primary-100);
+  --color-primary-200: var(--color-primary-200);
+  --color-primary-300: var(--color-primary-300);
+  --color-primary-400: var(--color-primary-400);
+  --color-primary-500: var(--color-primary-500);
+  --color-primary-600: var(--color-primary-600);
+  --color-primary-700: var(--color-primary-700);
+  --color-primary-800: var(--color-primary-800);
+  --color-primary-900: var(--color-primary-900);
+  --color-accent-50: var(--color-accent-50);
+  --color-accent-100: var(--color-accent-100);
+  --color-accent-200: var(--color-accent-200);
+  --color-accent-300: var(--color-accent-300);
+  --color-accent-400: var(--color-accent-400);
+  --color-accent-500: var(--color-accent-500);
+  --color-accent-600: var(--color-accent-600);
+  --color-accent-700: var(--color-accent-700);
+  --color-accent-800: var(--color-accent-800);
+  --color-accent-900: var(--color-accent-900);
+  --color-success-50: var(--color-success-50);
+  --color-success-100: var(--color-success-100);
+  --color-success-500: var(--color-success-500);
+  --color-success-600: var(--color-success-600);
+  --color-success-700: var(--color-success-700);
+  --color-warning-50: var(--color-warning-50);
+  --color-warning-100: var(--color-warning-100);
+  --color-warning-500: var(--color-warning-500);
+  --color-warning-600: var(--color-warning-600);
+  --color-warning-700: var(--color-warning-700);
+  --color-danger-50: var(--color-danger-50);
+  --color-danger-100: var(--color-danger-100);
+  --color-danger-500: var(--color-danger-500);
+  --color-danger-600: var(--color-danger-600);
+  --color-danger-700: var(--color-danger-700);
+  --color-info-50: var(--color-info-50);
+  --color-info-100: var(--color-info-100);
+  --color-info-500: var(--color-info-500);
+  --color-info-600: var(--color-info-600);
+  --color-info-700: var(--color-info-700);
+  --shadow-sm: var(--shadow-sm);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+  /* 본문/라벨/테이블 셀 등 일반 텍스트의 통일 기준 크기(17px). text-xs는 뱃지·타임스탬프 등
+     보조 텍스트용으로 기본값(12px)을 그대로 유지해 한 단계 작은 위계를 보존한다. */
+  --text-sm: 17px;
+  --text-sm--line-height: 1.5;
+}
+
+body {
+  background: var(--bg-page);
+  color: var(--text-primary);
+  font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* 입력폼·로그인 등 다크모드 가시성: 배경/글자색 테마 변수 사용 */
+input:not([type="checkbox"]):not([type="radio"]),
+textarea,
+select {
+  background-color: var(--bg-input);
+  color: var(--text-primary);
+  border: 1px solid var(--border-default);
+}
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-tertiary);
+}
+
+/* Smooth transitions for theme switching */
+*,
+*::before,
+*::after {
+  transition-property: background-color, border-color, color, fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 200ms;
+}
+
+/* Hide floating button widgets and Next.js dev tools */
+/* Scoped to direct children of body: 3rd-party widget scripts (chat launchers, dev
+   overlays) always inject at that level. An unscoped [class*="floating"]/[class*="widget"]
+   previously matched substrings inside deeply-nested Tailwind utility classes too (e.g.
+   shadcn's `group-data-[variant=floating]:...`), which force-hid the Sidebar component. */
+body > div[style*="position: fixed"][style*="bottom"],
+body > button[style*="position: fixed"][style*="bottom"],
+iframe[style*="position: fixed"][style*="bottom"],
+body > [class*="floating"],
+body > [class*="widget"],
+body > [id*="launcher"],
+button[style*="z-index: 999"],
+button[style*="z-index: 9999"],
+div[data-nextjs-toast-wrapper],
+div[data-nextjs-dialog-overlay],
+nextjs-portal,
+#__next-build-watcher,
+.__next-dev-overlay {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* App content utilities: 줄바꿈. 폰트 크기는 뷰포트별로 따로 키우지 않고 Tailwind text-*
+   유틸리티(및 위 --text-sm 토큰)가 그대로 적용되도록 고정 — 본문 텍스트가 브레이크포인트마다
+   서로 다른 비율로 커져 크기 위계가 흐트러지는 문제를 막는다. 헤더급(text-lg 이상)만
+   아래에서 화면이 커질 때 함께 커지도록 유지한다. */
+.app-content {
+  font-size: 17px;
+  line-height: 1.55;
+  word-break: break-word;
+  overflow-wrap: break-word;
+}
+.app-content .text-lg {
+  font-size: 1.125rem;
+}
+@media (min-width: 1024px) {
+  .app-content .text-lg {
+    font-size: 1.35rem;
+  }
+}
+.app-content .text-xl {
+  font-size: 1.25rem;
+}
+@media (min-width: 1024px) {
+  .app-content .text-xl {
+    font-size: 1.6rem;
+  }
+}
+.app-content .text-2xl {
+  font-size: 1.5rem;
+}
+@media (min-width: 1024px) {
+  .app-content .text-2xl {
+    font-size: 2rem;
+  }
+}
+.app-content .text-3xl {
+  font-size: 1.75rem;
+}
+@media (min-width: 1024px) {
+  .app-content .text-3xl {
+    font-size: 2.35rem;
+  }
+}
+
+/* === SCROLLBAR STYLES === */
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-subtle);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-emphasis);
+  border-radius: 6px;
+  border: 2px solid var(--bg-subtle);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border-strong);
+}
+
+/* Dark mode scrollbar */
+:root.dark ::-webkit-scrollbar-track {
+  background: var(--bg-subtle);
+}
+
+:root.dark ::-webkit-scrollbar-thumb {
+  background: var(--border-emphasis);
+}
+
+:root.dark ::-webkit-scrollbar-thumb:hover {
+  background: var(--border-strong);
+}
+
+/* === FOCUS VISIBLE === */
+*:focus-visible {
+  outline: 2px solid var(--color-accent-500);
+  outline-offset: 2px;
+}
+
+.no-focus-ring:focus-visible {
+  outline: none;
+  outline-offset: 0;
+}
+
+/* === SELECTION === */
+::selection {
+  background-color: var(--color-primary-100);
+  color: var(--color-primary-800);
+}
+
+/* Rooted to :root.dark for the same reason as the @custom-variant above — a bare
+   `.dark ::selection` would also match selections inside third-party widgets that
+   attach their own unrelated "dark" class based on OS preference. */
+:root.dark ::selection {
+  background-color: var(--color-primary-800);
+  color: var(--color-primary-200);
+}
+
+/* === MOBILE RESPONSIVE (모바일에서만 적용, 웹 유지) === */
+@media (max-width: 767px) {
+  /* 테이블: 가로 스크롤 유지 + 터치 스크롤, 행 패딩 확대 */
+  .mobile-table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .mobile-table-wrap table tbody tr {
+    min-height: 48px;
+  }
+  .mobile-table-wrap table tbody td {
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+  }
+
+  /* 에디터 툴바: 가로 스크롤, 한 줄 유지 */
+  .mobile-editor-toolbar {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    flex-wrap: nowrap;
+    padding-bottom: 4px;
+  }
+  .mobile-editor-toolbar::-webkit-scrollbar {
+    height: 6px;
+  }
+  .mobile-editor-toolbar button,
+  .mobile-editor-toolbar .min-touch {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .mobile-editor-toolbar select {
+    min-height: 44px;
+  }
+
+  /* 터치 영역: 버튼/링크 최소 44px */
+  .mobile-touch-target {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  /* 목록/카드 간격 확대 */
+  .mobile-list-gap > * + * {
+    margin-top: 0.5rem;
+  }
+
+  /* 사이드바 메뉴 터치 영역 */
+  .sidebar-nav a,
+  .sidebar-nav button {
+    min-height: 44px;
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+  }
+
+  /* 상단바 아이콘/버튼 터치 영역 */
+  .topbar-actions > button,
+  .topbar-actions > div > button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  /* 날짜 입력이 그리드/플렉스 안에서 겹치지 않도록 */
+  input[type="date"] {
+    min-width: 0;
+  }
+}
+
+/* RichTextEditor(BlockNote): minHeight를 바깥 래퍼가 아니라 실제 contenteditable(.bn-editor)에
+   적용 — 그래야 내용이 짧아 남는 여백도 진짜 편집 영역이라 클릭하면 바로 포커스/커서 이동이 된다.
+   위/아래 padding도 같이 줘서 첫 줄이 에디터 상단에 바로 붙어 보이지 않게 한다. */
+.bn-editor {
+  min-height: var(--bn-editor-min-height, auto);
+  max-height: var(--bn-editor-max-height, none);
+  overflow-y: auto;
+  padding-top: 16px;
+  padding-bottom: 16px;
+}
+
+/* BlockNote(@blocknote/core)의 자체 style.css가 .bn-default-styles에 "Inter" 폰트를
+   하드코딩해두어(fonts/inter.css) 에디터/뷰어 내부 텍스트만 사이트 전역 Pretendard와 달라
+   보였다. .bn-editor.bn-default-styles(동일 요소에 둘 다 붙음)로 명시도를 더 높여 덮어쓴다. */
+.bn-editor.bn-default-styles {
+  font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+/* 언급(mention) 칩 스타일 */
+.mention-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 6px;
+  border-radius: 4px;
+  font-size: 0.85em;
+  font-weight: 600;
+  background-color: var(--color-primary-100);
+  color: var(--color-primary-700);
+  border: 1px solid var(--color-primary-200);
+  white-space: nowrap;
+  cursor: default;
+  user-select: none;
+}
+:root.dark .mention-chip {
+  background-color: var(--color-primary-900);
+  color: var(--color-primary-200);
+  border-color: var(--color-primary-700);
+}
+
+:root {
+  --font-sans: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.153 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.153 0 0);
+  --primary: oklch(0.546 0.245 262.881);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.967 0 0);
+  --secondary-foreground: oklch(0.21 0 0);
+  --muted: oklch(0.966 0 0);
+  --muted-foreground: oklch(0.58 0 0);
+  --accent: oklch(0.966 0 0);
+  --accent-foreground: oklch(0.228 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.93 0 0);
+  --input: oklch(0.93 0 0);
+  --ring: oklch(0.737 0 0);
+  --chart-1: oklch(0.809 0.105 251.813);
+  --chart-2: oklch(0.707 0.165 254.624);
+  --chart-3: oklch(0.623 0.214 259.815);
+  --chart-4: oklch(0.546 0.245 262.881);
+  --chart-5: oklch(0.424 0.199 265.638);
+  --radius: 0.45rem;
+  --sidebar: oklch(0.95 0 0);
+  --sidebar-foreground: oklch(0.153 0 0);
+  --sidebar-primary: oklch(0.623 0.214 259.815);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.966 0 0);
+  --sidebar-accent-foreground: oklch(0.228 0 0);
+  --sidebar-border: oklch(0.93 0 0);
+  --sidebar-ring: oklch(0.737 0 0);
+
+  /* === CUSTOM COLOR RAMPS ===
+     shadcn only ships single-value semantic tokens (--primary, --destructive, etc.) — these
+     10-step ramps and status-color sets are app-specific extensions on top of that, following
+     the same `--color-<name>-<shade>` naming Tailwind's @theme block below uses to auto-generate
+     matching bg/text/border utilities (e.g. bg-primary-600, text-danger-700). Same values
+     in light and dark mode (unlike the shadcn semantic tokens above, which do flip). */
+  --color-primary-50: oklch(0.97 0.02 262.881);
+  --color-primary-100: oklch(0.93 0.04 262.881);
+  --color-primary-200: oklch(0.87 0.07 262.881);
+  --color-primary-300: oklch(0.79 0.10 262.881);
+  --color-primary-400: oklch(0.72 0.13 262.881);
+  --color-primary-500: oklch(0.64 0.145 262.881);
+  --color-primary-600: oklch(0.56 0.13 262.881);
+  --color-primary-700: oklch(0.47 0.11 262.881);
+  --color-primary-800: oklch(0.38 0.09 262.881);
+  --color-primary-900: oklch(0.30 0.07 262.881);
+
+  --color-accent-50: oklch(0.97 0.025 95);
+  --color-accent-100: oklch(0.93 0.05 95);
+  --color-accent-200: oklch(0.87 0.09 95);
+  --color-accent-300: oklch(0.79 0.14 95);
+  --color-accent-400: oklch(0.72 0.16 95);
+  --color-accent-500: oklch(0.64 0.17 95);
+  --color-accent-600: oklch(0.56 0.16 95);
+  --color-accent-700: oklch(0.47 0.14 95);
+  --color-accent-800: oklch(0.38 0.11 95);
+  --color-accent-900: oklch(0.30 0.08 95);
+
+  --color-success-50: #f0fdf4;
+  --color-success-100: #dcfce7;
+  --color-success-500: #22c55e;
+  --color-success-600: #16a34a;
+  --color-success-700: #15803d;
+
+  --color-warning-50: #fffbeb;
+  --color-warning-100: #fef3c7;
+  --color-warning-500: #f59e0b;
+  --color-warning-600: #d97706;
+  --color-warning-700: #b45309;
+
+  --color-danger-50: #fef2f2;
+  --color-danger-100: #fee2e2;
+  --color-danger-500: #ef4444;
+  --color-danger-600: #dc2626;
+  --color-danger-700: #b91c1c;
+
+  --color-info-50: #eff6ff;
+  --color-info-100: #dbeafe;
+  --color-info-500: #3b82f6;
+  --color-info-600: #2563eb;
+  --color-info-700: #1d4ed8;
+
+  /* === SEMANTIC ALIASES ===
+     Pre-shadcn token names still referenced by many pages' inline styles/arbitrary-value
+     classes. Kept as thin aliases onto the real shadcn tokens (not duplicated values) so
+     every consumer stays in sync automatically; not part of the shadcn preset itself. */
+  --bg-page: var(--background);
+  --bg-card: var(--card);
+  --bg-elevated: var(--card);
+  --bg-input: var(--card);
+  --bg-hover: var(--accent);
+  --bg-active: var(--accent);
+  --bg-subtle: var(--muted);
+  --bg-muted: var(--muted);
+  --bg-selected: color-mix(in oklch, var(--primary) 8%, transparent);
+  --bg-selected-2: color-mix(in oklch, var(--primary) 14%, transparent);
+  --text-on-selected: var(--color-primary-700);
+
+  --text-primary: var(--foreground);
+  --text-secondary: var(--muted-foreground);
+  --text-tertiary: var(--muted-foreground);
+  --text-disabled: color-mix(in oklch, var(--muted-foreground) 60%, transparent);
+  --text-inverse: var(--primary-foreground);
+
+  --border-default: var(--border);
+  --border-subtle: rgba(0, 0, 0, 0.04);
+  --border-emphasis: var(--border);
+  --border-strong: var(--border);
+
+  /* Ticket thread: 요청자 / 담당자 답변 카드 */
+  --ticket-comment-requester-bg: var(--muted);
+  --ticket-comment-requester-border: var(--border);
+  --ticket-comment-requester-accent: var(--border);
+  --ticket-comment-staff-bg: var(--color-primary-50);
+  --ticket-comment-staff-border: color-mix(in oklch, var(--primary) 20%, transparent);
+  --ticket-comment-staff-accent: var(--color-primary-600);
+
+  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+
+  /* 사이드바(--sidebar)는 톤을 낮춘 회색, 메인 콘텐츠(--background)는 흰색에 가깝게 —
+     기존 사이드바/메인 배경 색상을 서로 맞바꿨다. 카드/팝오버(--card, --popover)는 순백
+     그대로 둬서 메인 콘텐츠 위에서도 카드가 여전히 도드라져 보이게 한다. */
+  --background: oklch(0.988 0 0);
+
+  --foreground: oklch(0.153 0 0);
+}
+
+/* Rooted to :root.dark (see the @custom-variant comment above) — this block
+   redefines every shadcn design token, so if it were scoped to a bare `.dark`
+   it would silently re-theme any third-party subtree that happens to carry its
+   own unrelated element literally classed "dark" (e.g. BlockNote's editor root,
+   which sets that class from the OS color-scheme preference, not this app's
+   own toggle). */
+:root.dark {
+  /* 사이드바가 가장 어둡고(--sidebar), 메인 콘텐츠 캔버스는 그보다 밝은 중간 톤이며(--background),
+     카드(--card)는 그보다도 한 단계 더 밝아 콘텐츠 위에서 도드라져 보이는 3단 명도 구조. */
+  --background: oklch(0.19 0 0);
+  --foreground: oklch(0.988 0 0);
+  --card: oklch(0.228 0 0);
+  --card-foreground: oklch(0.988 0 0);
+  --popover: oklch(0.228 0 0);
+  --popover-foreground: oklch(0.988 0 0);
+  --primary: oklch(0.623 0.214 259.815);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.274 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.286 0 0);
+  --muted-foreground: oklch(0.737 0 0);
+  --accent: oklch(0.286 0 0);
+  --accent-foreground: oklch(0.988 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.58 0 0);
+  --chart-1: oklch(0.809 0.105 251.813);
+  --chart-2: oklch(0.707 0.165 254.624);
+  --chart-3: oklch(0.623 0.214 259.815);
+  --chart-4: oklch(0.546 0.245 262.881);
+  --chart-5: oklch(0.424 0.199 265.638);
+  --sidebar: oklch(0.153 0 0);
+  --sidebar-foreground: oklch(0.988 0 0);
+  --sidebar-primary: oklch(0.707 0.165 254.624);
+  --sidebar-primary-foreground: oklch(0.205 0 0);
+  --sidebar-accent: oklch(0.286 0 0);
+  --sidebar-accent-foreground: oklch(0.988 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.58 0 0);
+
+  /* Semantic aliases whose formulas actually differ in dark mode (the rest just inherit
+     the dark values of --background/--card/--muted/etc. above through the :root aliases). */
+  --bg-selected: color-mix(in oklch, var(--primary) 10%, transparent);
+  --bg-selected-2: color-mix(in oklch, var(--primary) 16%, transparent);
+  --text-on-selected: var(--color-primary-300);
+  --border-subtle: rgba(255, 255, 255, 0.04);
+
+  --ticket-comment-staff-bg: var(--color-primary-900);
+  --ticket-comment-staff-border: color-mix(in oklch, var(--primary) 18%, transparent);
+  --ticket-comment-staff-accent: var(--color-primary-400);
+
+  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.6), 0 1px 2px -1px rgb(0 0 0 / 0.6);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+
+/* === FADE-IN ANIMATION === */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 250ms cubic-bezier(0.4, 0, 0.2, 1) ease-out;
+}
+
+/* === DESKTOP PET === */
+@keyframes petBob {
+  0%, 100% { transform: translateY(0) scaleY(1); }
+  50% { transform: translateY(-4px) scaleY(1.04); }
+}
+
+@keyframes petIdleBreathe {
+  0%, 100% { transform: translateY(0) scaleY(1); }
+  50% { transform: translateY(-1.5px) scaleY(1.015); }
+}
+
+.pet-anim-walk {
+  animation: petBob 0.45s ease-in-out infinite;
+}
+
+.pet-anim-idle {
+  animation: petIdleBreathe 1.8s ease-in-out infinite;
+}
+
+.pet-anim-drag {
+  transform: scale(1.1) rotate(-4deg);
+  transition: transform 0.15s ease-out;
+}
+
+/* 펫 캡슐 · 도감 */
+@keyframes petShake { 0% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } 100% { transform: rotate(-6deg); } }
+@keyframes petWobble { 0%, 80%, 100% { transform: rotate(0); } 85% { transform: rotate(-8deg); } 90% { transform: rotate(8deg); } 95% { transform: rotate(-4deg); } }
+@keyframes petPop { from { transform: scale(0.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes petSpin { to { transform: rotate(360deg); } }
+@keyframes petFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes petHop { 0%, 100% { transform: translateY(0) scale(1, 1); } 40% { transform: translateY(-14%) scale(0.95, 1.05); } 80% { transform: translateY(0) scale(1.06, 0.94); } }
+.pet-shake { animation: petShake 0.12s linear infinite; }
+.pet-wobble { animation: petWobble 2.2s ease-in-out infinite; }
+.pet-pop { animation: petPop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1); }
+.pet-rays { animation: petSpin 14s linear infinite; }
+.pet-float { animation: petFloat 2.4s ease-in-out infinite; }
+.pet-hop { animation: petHop 0.55s ease-out 2; }
+@media (prefers-reduced-motion: reduce) {
+  .pet-shake, .pet-wobble, .pet-pop, .pet-rays, .pet-float, .pet-hop { animation: none; }
+}
+
+/* === BLOCKNOTE CODE BLOCK OVERRIDE ===
+   BlockNote's own stylesheet hardcodes the code block background to near-black
+   (rgb(22 22 22)) regardless of app theme, which reads as a jarring black patch
+   inside the editor in light mode. Repoint it at our own theme tokens so it
+   stays legible and consistent with the rest of the UI in both themes. */
+.bn-block-content[data-content-type="codeBlock"] {
+  background-color: var(--bg-subtle) !important;
+  color: var(--text-primary) !important;
+}
+
+/* IT DESK 마크의 >_ 커서 깜빡임 (components/BrandLogo.tsx) */
+@keyframes brand-cursor-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
